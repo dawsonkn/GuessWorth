@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import ConsoleLayout from "../components/ConsoleLayout";
 import GameBoard from "../components/GameBoard";
 import PiggyBank from "../components/PiggyBank";
-import { FallingPiece } from "../components/Playfield";
 import ScreenMessage from "../components/ScreenMessage";
 import { useGame } from "../hooks/useGame";
 import { ApiError, api } from "../services/api";
@@ -65,14 +64,13 @@ export default function Unlimited() {
         hud={{ total: "$4.99", caption: "One-time unlock" }}
         playfield={
           <>
-            <FallingPiece dropKey="unlimited" color={2} />
-            <div className="flex flex-1 flex-col items-center justify-center gap-7 px-6 py-8 text-center text-cream">
-              <h1 className="font-display text-base leading-8 sm:text-lg">
+            <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center text-cream">
+              <h1 className="font-display text-lg leading-9 lg:text-3xl lg:leading-[3rem]">
                 Can't wait
                 <br />
                 <span className="text-sun">for tomorrow?</span>
               </h1>
-              <ul className="flex flex-col gap-2 text-left font-pixel text-base">
+              <ul className="flex flex-col gap-2 text-left font-pixel text-base lg:text-lg">
                 {["Unlimited random rounds", "No ads, ever", "Pay once, keep it forever"].map((s) => (
                   <li key={s} className="flex items-center gap-3">
                     <span aria-hidden className="size-2.5 bg-sun" />
@@ -80,18 +78,17 @@ export default function Unlimited() {
                   </li>
                 ))}
               </ul>
-              <button onClick={buy} disabled={!paymentsOn || buying} className="btn-sun h-16 w-full max-w-[320px] font-display text-sm sm:text-base">
+              <button onClick={buy} disabled={!paymentsOn || buying} className="btn-sun h-16 w-full max-w-[380px] font-display text-sm sm:text-base">
                 {paymentsOn ? "Unlock $4.99" : "Coming soon"}
               </button>
               {message && <p className="font-pixel text-base">{message}</p>}
             </div>
           </>
         }
-        aside={<PiggyBank label="Unlimited" total={4.99} />}
+        aside={<PiggyBank label="Unlimited" total="$4.99" caption="One-time unlock" />}
         stats={[
           { label: "Rounds", value: "∞" },
           { label: "Ads", value: "0" },
-          { label: "Price", value: "$4.99" },
         ]}
       />
     );

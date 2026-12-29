@@ -28,7 +28,7 @@ export default function ScoreReveal({ result, onNext, isLast }: { result: GuessR
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex w-full max-w-[320px] flex-col items-center gap-4 text-center text-cream"
+      className="flex w-full max-w-[380px] flex-col items-center gap-4 text-center text-cream"
       role="status"
       aria-live="polite"
     >
@@ -43,8 +43,9 @@ export default function ScoreReveal({ result, onNext, isLast }: { result: GuessR
         <motion.div
           initial={{ scale: 0, rotate: -12 }}
           animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.8 }}
-          className="block grid w-24 shrink-0 place-items-center bg-sun py-2 text-ink"
+          transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.6 }}
+          id="points-badge"
+          className="bevel grid w-24 shrink-0 place-items-center bg-sun py-2 text-ink"
         >
           <span className="font-display text-lg">+{result.points}</span>
           <span className="font-pixel text-xs">points</span>

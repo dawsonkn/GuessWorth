@@ -1,5 +1,5 @@
 import type { GuessResult, PublicItem } from "../types";
-import { colorForPoints } from "./BlockStack";
+import { colorForPoints } from "../utils/score";
 
 /** Seven little tiles: one per item, coloured once guessed. */
 export default function ProgressBar({
@@ -20,7 +20,7 @@ export default function ProgressBar({
         return (
           <li
             key={item.id}
-            className={`size-3.5 ${r ? "block" : i === currentIndex ? "animate-pulse bg-ink/40" : "bg-muted"}`}
+            className={`size-3.5 ${r ? "bevel" : i === currentIndex ? "animate-pulse bg-ink/40" : "bg-muted"}`}
             style={r ? { background: colorForPoints(r.points) } : undefined}
           >
             <span className="sr-only">{r ? `Item ${i + 1}: ${r.points} points` : `Item ${i + 1}`}</span>

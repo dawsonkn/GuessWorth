@@ -11,7 +11,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 
 export default function App() {
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col gap-5 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-6 lg:flex-row lg:gap-8 lg:p-10">
+    <div className="mx-auto flex min-h-dvh max-w-[1600px] flex-col gap-4 p-3 sm:p-5 lg:gap-5 lg:px-8 lg:py-5">
       <Navbar />
       <main className="min-w-0 flex-1">
         <Suspense fallback={null}>

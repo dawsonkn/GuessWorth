@@ -4,9 +4,9 @@ import Playfield from "./Playfield";
 import StatRows from "./StatRows";
 
 /**
- * Playfield + side panel.
- *  - md and up: playfield on the left, piggy bank + stats column on the right.
- *  - mobile: compact HUD above the playfield, stats rows below it.
+ * Big playfield + slim side panel.
+ *  - lg and up: playfield fills the screen, piggy bank + stats in a narrow right column.
+ *  - smaller: compact pig HUD above a full-width playfield, stats below.
  */
 export default function ConsoleLayout({
   playfield,
@@ -17,13 +17,12 @@ export default function ConsoleLayout({
   playfield: ReactNode;
   aside: ReactNode;
   stats: { label: string; value: string | number }[];
-  hud: { total: ReactNode; caption?: ReactNode; coinKey?: string | number; extra?: ReactNode };
+  hud: { total: ReactNode; caption?: ReactNode; bounceKey?: number; extra?: ReactNode };
 }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-stretch md:gap-8">
-      {/* Mobile HUD */}
-      <div className="flex items-center gap-3 md:hidden">
-        <PigSvg className="w-16 shrink-0" coinKey={hud.coinKey} />
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-7rem)] lg:min-h-[620px] lg:flex-row lg:gap-8">
+      <div className="flex items-center gap-3 lg:hidden">
+        <PigSvg className="w-16 shrink-0" bounceKey={hud.bounceKey} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-2xl tabular-nums">{hud.total}</p>
           {hud.caption && <p className="truncate font-pixel text-base text-teal-dark">{hud.caption}</p>}
@@ -31,14 +30,14 @@ export default function ConsoleLayout({
         {hud.extra}
       </div>
 
-      <Playfield>{playfield}</Playfield>
+      <Playfield className="min-h-[calc(100dvh-11rem)] flex-1 lg:min-h-0">{playfield}</Playfield>
 
-      <aside className="hidden min-w-0 flex-1 flex-col justify-between gap-8 md:flex">
+      <aside className="hidden w-[280px] shrink-0 flex-col justify-between gap-8 lg:flex xl:w-[320px]">
         {aside}
-        <StatRows rows={stats} />
+        {stats.length > 0 && <StatRows rows={stats} />}
       </aside>
 
-      <StatRows rows={stats} className="md:hidden" />
+      {stats.length > 0 && <StatRows rows={stats} className="lg:hidden" />}
     </div>
   );
 }

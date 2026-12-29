@@ -1,100 +1,115 @@
-import { NavLink } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import PixelLogo from "./PixelLogo";
 
 const links = [
-  { to: "/", label: "Start", short: "Start", end: true },
-  { to: "/daily", label: "Daily game", short: "Daily" },
-  { to: "/unlimited", label: "Unlimited", short: "Unlimited" },
-  { to: "/stats", label: "High scores", short: "Scores" },
+  { to: "/", label: "Start", end: true },
+  { to: "/daily", label: "Daily game" },
+  { to: "/unlimited", label: "Unlimited" },
+  { to: "/stats", label: "High scores" },
 ];
 
-/** Phones: fixed bottom tab bar, always fully visible and in thumb reach. */
-function BottomBar() {
+/** Pixel hamburger that turns into a pixel X. */
+function MenuIcon({ open }: { open: boolean }) {
+  const cells = open
+    ? [[0, 0], [4, 0], [1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [0, 4], [4, 4]]
+    : [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4]];
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t-4 border-frame bg-sand pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="grid grid-cols-4">
-        {links.map((l) => (
-          <li key={l.to}>
-            <NavLink
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) =>
-                `flex h-16 flex-col items-center justify-center gap-2 font-display text-[9px] ${isActive ? "bg-brick text-white" : "text-ink"}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span aria-hidden className={`size-3 ${isActive ? "bg-cream" : "bg-muted"}`} />
-                  {l.short}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <svg viewBox="0 0 25 25" className="size-6" aria-hidden shapeRendering="crispEdges">
+      {cells.map(([x, y]) => (
+        <rect key={`${x}${y}`} x={x * 5} y={y * 5} width={5} height={5} fill="currentColor" />
+      ))}
+    </svg>
   );
 }
 
-function Menu({ variant }: { variant: "vertical" | "tabs" }) {
-  const vertical = variant === "vertical";
-  return (
-    <nav aria-label="Main">
-      <ul className={vertical ? "flex flex-col gap-1" : "-mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-6 sm:px-6"}>
-        {links.map((l) => (
-          <li key={l.to} className="shrink-0">
-            <NavLink
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) =>
-                [
-                  "group flex items-center font-display transition-colors",
-                  vertical ? "h-14 gap-4 pl-4 text-base xl:text-lg" : "h-11 gap-2.5 px-3 text-[11px] sm:text-xs",
-                  isActive ? "bg-brick text-white" : "text-ink hover:bg-ink/5",
-                ].join(" ")
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    aria-hidden
-                    className={`shrink-0 ${vertical ? "size-4" : "size-2.5"} ${isActive ? "bg-cream" : "bg-muted group-hover:bg-ink-soft"}`}
-                  />
-                  {l.label}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-/** Desktop: tall left column (logo top, menu bottom). Mobile/tablet: compact header with tab menu. */
 export default function Navbar() {
-  return (
-    <>
-      <header className="flex flex-col gap-4 lg:hidden">
-        <NavLink to="/" aria-label="GuessWorth home" className="flex items-end justify-between gap-4">
-          <PixelLogo layout="inline" className="h-7 w-auto sm:h-9" />
-          <span className="hidden font-pixel text-base sm:block">How out of touch are you?</span>
-        </NavLink>
-        <div className="hidden md:block">
-          <Menu variant="tabs" />
-        </div>
-      </header>
-      <BottomBar />
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const firstLink = useRef<HTMLAnchorElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
 
-      <aside className="hidden w-[300px] shrink-0 flex-col justify-between lg:flex lg:min-h-[820px] xl:w-[400px]">
-        <NavLink to="/" aria-label="GuessWorth home" className="flex flex-col gap-[18px]">
-          <PixelLogo className="w-[260px] xl:w-[378px]" />
-          <span className="font-pixel text-lg leading-7 xl:text-xl">How out of touch are you?</span>
-        </NavLink>
-        <div className="w-full xl:w-[360px]">
-          <Menu variant="vertical" />
-        </div>
-      </aside>
-    </>
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    firstLink.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <header className="relative z-30 flex h-12 shrink-0 items-center justify-between">
+      <Link to="/" aria-label="GuessWorth home">
+        <PixelLogo layout="inline" className="h-6 w-auto sm:h-7" />
+      </Link>
+
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="main-menu"
+        aria-label={open ? "Close menu" : "Open menu"}
+        className={`grid size-12 place-items-center transition-colors ${open ? "bg-ink text-cream" : "hover:bg-ink/10"}`}
+      >
+        <MenuIcon open={open} />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              key="scrim"
+              className="fixed inset-0 bg-ink/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+            />
+            <motion.nav
+              key="menu"
+              id="main-menu"
+              aria-label="Main"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.15 }}
+              className="absolute right-0 top-full mt-2 w-[min(calc(100vw-2rem),340px)] border-[6px] border-frame bg-sand p-2"
+            >
+              <ul className="flex flex-col gap-1">
+                {links.map((l, i) => (
+                  <li key={l.to}>
+                    <NavLink
+                      ref={i === 0 ? firstLink : undefined}
+                      to={l.to}
+                      end={l.end}
+                      className={({ isActive }) =>
+                        `group flex h-14 items-center gap-4 pl-4 font-display text-sm transition-colors ${isActive ? "bg-brick text-white" : "text-ink hover:bg-ink/5"}`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <span aria-hidden className={`size-3.5 shrink-0 ${isActive ? "bg-cream" : "bg-muted group-hover:bg-ink-soft"}`} />
+                          {l.label}
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 border-t-4 border-frame px-4 pb-2 pt-3 font-pixel text-base text-ink-soft">How out of touch are you?</p>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

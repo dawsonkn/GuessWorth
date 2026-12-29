@@ -41,14 +41,14 @@ body {
   @apply bg-sand text-ink font-sans text-xl antialiased;
 }
 
-/* Bevelled tile: light top-left edge, dark bottom-right edge. */
-.block {
+/* Bevelled tile (.bevel): light top-left edge, dark bottom-right edge. */
+.bevel {
   box-shadow:
     inset 3px 3px 0 rgb(255 255 255 / 0.32),
     inset -3px -3px 0 rgb(0 0 0 / 0.3);
 }
 
-/* The dark grid screen. Cells are exactly 1/10 of the screen width at any size. */
+/* The dark screen with a faint grid. */
 .playfield {
   container-type: inline-size;
   border: 10px solid var(--color-frame);
@@ -56,9 +56,10 @@ body {
 }
 .playfield-grid {
   background-image:
-    linear-gradient(var(--color-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-  background-size: 10cqw 10cqw;
+    linear-gradient(rgb(47 54 50 / 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(47 54 50 / 0.55) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
 }
 
 /* Chunky console button with a pressed state. */
@@ -76,9 +77,11 @@ body {
   opacity: 0.45;
 }
 
-:focus-visible {
-  outline: 4px solid var(--color-sun);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 4px solid var(--color-sun);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { useEffect } from "react";
 
 /** Pixel pig from the Den Console design (18px grid, 20 x 19 cells). */
 const OUTLINE =
@@ -9,67 +10,64 @@ const SHINE = "M72 162h36v18h-36zM72 180h18v18h-18z";
 const SNOUT = "M306 198h36v36h-36z";
 const BELLY =
   "M54 252h18v18h-18zM72 270h36v18h-36zM270 270h18v18h-18zM90 288h180v18h-180zM90 306h36v18h-36zM234 306h36v18h-36z";
-const COIN = "M153 0h18v9h9v18h-9v9h-18v-9h-9v-18h9z";
+export const COIN_PATH = "M153 0h18v9h9v18h-9v9h-18v-9h-9v-18h9z";
 
-export function PigSvg({ className = "", coinKey }: { className?: string; coinKey?: string | number }) {
+/** `data-pig-target` marks where flying coins land. `bounceKey` changes make the pig hop. */
+export function PigSvg({ className = "", bounceKey = 0 }: { className?: string; bounceKey?: number }) {
   return (
-    <svg viewBox="-2 -2 364 346" className={className} aria-hidden shapeRendering="crispEdges">
-      <AnimatePresence>
-        {coinKey !== undefined && (
-          <motion.path
-            key={coinKey}
-            d={COIN}
-            fill="#D9A32E"
-            stroke="#1F2421"
-            strokeWidth={4}
-            initial={{ y: -40, opacity: 0 }}
-            animate={{ y: [-40, 70, 100], opacity: [0, 1, 0] }}
-            transition={{ duration: 0.9, times: [0, 0.7, 1], ease: "easeIn" }}
-          />
-        )}
-      </AnimatePresence>
-      <path d={COIN} transform="translate(18 54)" fill="#D9A32E" stroke="#1F2421" strokeWidth={4} />
-      <path d={BODY} fill="#D98E7C" />
-      <path d={SHINE} fill="#F6D5C8" />
-      <path d={SNOUT} fill="#F0B5A5" />
-      <path d={BELLY} fill="#B4665A" />
-      <path d={OUTLINE} fill="#1F2421" />
-    </svg>
+    <motion.div
+      key={bounceKey}
+      data-pig-target
+      className={className}
+      initial={bounceKey ? { scaleX: 1.12, scaleY: 0.86 } : false}
+      animate={{ scaleX: 1, scaleY: 1 }}
+      transition={{ type: "spring", stiffness: 500, damping: 9 }}
+      style={{ transformOrigin: "50% 100%" }}
+    >
+      <svg viewBox="-2 104 364 240" className="block w-full" aria-hidden shapeRendering="crispEdges">
+        <path d={BODY} fill="#D98E7C" />
+        <path d={SHINE} fill="#F6D5C8" />
+        <path d={SNOUT} fill="#F0B5A5" />
+        <path d={BELLY} fill="#B4665A" />
+        <path d={OUTLINE} fill="#1F2421" />
+      </svg>
+    </motion.div>
   );
+}
+
+export function CountUp({ value }: { value: number }) {
+  const mv = useMotionValue(value);
+  const text = useTransform(mv, (v) => Math.round(v).toString());
+  useEffect(() => {
+    const c = animate(mv, value, { duration: 0.6, ease: "easeOut" });
+    return () => c.stop();
+  }, [value, mv]);
+  return <motion.span>{text}</motion.span>;
 }
 
 export default function PiggyBank({
   total,
   max,
-  lastGain,
-  coinKey,
+  caption,
+  bounceKey,
   label = "Piggy bank",
 }: {
-  total: number;
+  total: number | string;
   max?: number;
-  lastGain?: number | null;
-  coinKey?: string | number;
+  caption?: string | null;
+  bounceKey?: number;
   label?: string;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      <p className="font-display text-base xl:text-lg">{label}</p>
-      <PigSvg className="w-full max-w-[360px]" coinKey={coinKey} />
-      <div className="flex flex-col gap-3">
-        <p className="font-display text-4xl tracking-tighter tabular-nums xl:text-5xl">
-          {total}
-          {max !== undefined && <span className="text-xl text-ink-soft xl:text-2xl">/{max}</span>}
+    <div className="flex flex-col gap-6">
+      <p className="font-display text-sm">{label}</p>
+      <PigSvg className="w-full" bounceKey={bounceKey} />
+      <div className="flex flex-col gap-2">
+        <p className="font-display text-4xl tracking-tighter tabular-nums">
+          {typeof total === "number" ? <CountUp value={total} /> : total}
+          {max !== undefined && <span className="text-lg text-ink-soft">/{max}</span>}
         </p>
-        {lastGain != null && (
-          <motion.p
-            key={coinKey}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="font-pixel text-lg text-teal-dark xl:text-xl"
-          >
-            +{lastGain} on the last guess
-          </motion.p>
-        )}
+        {caption && <p className="font-pixel text-lg text-teal-dark">{caption}</p>}
       </div>
     </div>
   );

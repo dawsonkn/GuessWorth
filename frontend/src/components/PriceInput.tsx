@@ -13,13 +13,13 @@ export default function PriceInput({ onSubmit, disabled }: { onSubmit: (cents: n
 
   return (
     <form
-      className="flex w-full max-w-[320px] flex-col gap-4"
+      className="flex w-full max-w-[380px] flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (cents && !disabled) onSubmit(cents);
       }}
     >
-      <label className="flex h-16 items-center justify-center gap-1 bg-cream px-3 focus-within:outline-4 focus-within:outline-sun sm:h-[72px]">
+      <label className="flex h-16 items-center justify-center gap-1 bg-cream px-3 focus-within:outline-4 focus-within:outline-sun lg:h-20">
         <span className="font-display text-xl text-ink/50 sm:text-2xl">$</span>
         <input
           ref={inputRef}
@@ -31,10 +31,10 @@ export default function PriceInput({ onSubmit, disabled }: { onSubmit: (cents: n
           maxLength={16}
           value={value}
           onChange={(e) => setValue(formatTyping(e.target.value))}
-          className="w-full min-w-0 bg-transparent text-center font-display text-xl tabular-nums text-ink outline-none focus-visible:outline-none placeholder:text-ink/25 sm:text-[26px]"
+          className="w-full min-w-0 bg-transparent text-center font-display text-xl tabular-nums text-ink outline-none focus-visible:outline-none placeholder:text-ink/25 lg:text-[28px]"
         />
       </label>
-      <button type="submit" disabled={!cents || disabled} className="btn-sun h-14 font-display text-sm sm:h-16 sm:text-base">
+      <button type="submit" disabled={!cents || disabled} className="btn-sun h-14 font-display text-sm lg:h-16 lg:text-base">
         {disabled ? "Dropping…" : "Drop guess"}
       </button>
     </form>

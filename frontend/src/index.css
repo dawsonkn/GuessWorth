@@ -1,19 +1,34 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/silkscreen/400.css";
+@import "@fontsource/vt323/400.css";
 
+/* "Den Console" palette, taken from the GuessWorth-Design Paper file. */
 @theme {
-  --color-cream: #fff6e9;
-  --color-paper: #fffdf8;
-  --color-ink: #1d1b2f;
-  --color-ink-soft: #5d5a72;
-  --color-tag: #ff5b45;
-  --color-tag-dark: #e2412c;
-  --color-mint: #22c58b;
-  --color-sun: #ffc23d;
-  --color-peach: #ff9b54;
-  --color-line: #ecdcc4;
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-sand: #d9cdb4;      /* den wall / page */
+  --color-cream: #f3ead3;     /* paper, input fields */
+  --color-paper: #f3ead3;
+  --color-ink: #1f2421;       /* console body, text */
+  --color-ink-soft: #5b5443;  /* muted text on sand */
+  --color-screen: #1f2421;    /* playfield */
+  --color-grid: #2f3632;      /* playfield grid lines */
+  --color-frame: #8c7f62;     /* playfield bezel, dividers */
+  --color-line: #8c7f62;
+  --color-muted: #a39678;     /* inactive menu squares */
+  --color-tag: #b4472f;       /* brick red: primary */
+  --color-tag-dark: #8f3622;
+  --color-brick: #b4472f;
+  --color-sun: #d9a32e;       /* mustard: action */
+  --color-sun-dark: #99701a;
+  --color-teal: #3f7f7a;
+  --color-teal-dark: #2c5f5b;
+  --color-mint: #3f7f7a;
+  --color-olive: #77803a;
+  --color-pig: #d98e7c;
+
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-sans: "VT323", ui-monospace, monospace;
 }
 
 html,
@@ -23,21 +38,46 @@ body,
 }
 
 body {
-  @apply bg-cream text-ink font-sans antialiased;
-  background-image: radial-gradient(circle at 1px 1px, #f0e2cc 1px, transparent 0);
-  background-size: 22px 22px;
+  @apply bg-sand text-ink font-sans text-xl antialiased;
 }
 
-.tag-shadow {
-  box-shadow: 0 4px 0 0 var(--color-ink);
+/* Bevelled tile: light top-left edge, dark bottom-right edge. */
+.block {
+  box-shadow:
+    inset 3px 3px 0 rgb(255 255 255 / 0.32),
+    inset -3px -3px 0 rgb(0 0 0 / 0.3);
 }
 
-.tag-shadow-sm {
-  box-shadow: 0 3px 0 0 var(--color-ink);
+/* The dark grid screen. Cells are exactly 1/10 of the screen width at any size. */
+.playfield {
+  container-type: inline-size;
+  border: 10px solid var(--color-frame);
+  background-color: var(--color-screen);
+}
+.playfield-grid {
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 10cqw 10cqw;
+}
+
+/* Chunky console button with a pressed state. */
+.btn-sun {
+  background: var(--color-sun);
+  border-bottom: 6px solid var(--color-sun-dark);
+  color: var(--color-ink);
+  transition: transform 60ms, border-width 60ms;
+}
+.btn-sun:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+}
+.btn-sun:disabled {
+  opacity: 0.45;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-tag);
+  outline: 4px solid var(--color-sun);
   outline-offset: 2px;
 }
 

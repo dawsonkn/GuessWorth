@@ -2,50 +2,46 @@ import { motion } from "framer-motion";
 import type { PublicItem } from "../types";
 import { CATEGORY_META } from "../utils/categories";
 
-export default function GameCard({ item, index, count }: { item: PublicItem; index: number; count: number }) {
+/** The item being priced, shown on the dark screen. `compact` shrinks it during the reveal. */
+export default function GameCard({ item, index, count, compact = false }: { item: PublicItem; index: number; count: number; compact?: boolean }) {
   const meta = CATEGORY_META[item.category];
   return (
-    <motion.article
+    <motion.div
       key={item.id}
-      initial={{ opacity: 0, y: 24, rotate: -1.5 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      exit={{ opacity: 0, x: -40, rotate: -3 }}
-      transition={{ type: "spring", stiffness: 260, damping: 24 }}
-      className="overflow-hidden rounded-3xl border-2 border-ink bg-paper tag-shadow"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className="flex flex-col items-center gap-4 text-center text-cream"
     >
-      <div className="relative grid aspect-[4/3] place-items-center sm:aspect-[16/9]" style={{ background: meta.color }}>
-        {item.image_url ? (
-          <img
-            src={item.image_url}
-            alt={item.title}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <motion.span
-            aria-hidden
-            initial={{ scale: 0.6 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.1 }}
-            className="text-8xl drop-shadow-[0_4px_0_rgba(29,27,47,0.25)] sm:text-9xl"
-          >
-            {meta.emoji}
-          </motion.span>
-        )}
-        <span className="absolute left-3 top-3 rounded-full border-2 border-ink bg-paper px-3 py-1 text-xs font-bold">
-          {meta.emoji} {meta.label}
+      <p className="flex items-center gap-2 font-pixel text-base text-cream/80">
+        <span aria-hidden className="size-2.5" style={{ background: meta.color }} />
+        {meta.label} · {index + 1}/{count}
+      </p>
+
+      {item.image_url ? (
+        <img
+          src={item.image_url}
+          alt={item.title}
+          referrerPolicy="no-referrer"
+          className={`border-4 border-cream object-cover transition-all ${compact ? "h-20 w-28" : "h-36 w-52 sm:h-40 sm:w-60"}`}
+        />
+      ) : (
+        <span aria-hidden className={`leading-none transition-all ${compact ? "text-5xl" : "text-[88px] sm:text-[104px]"}`}>
+          {meta.emoji}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-bold text-cream">
-          {index + 1} / {count}
-        </span>
-        {item.image_credit && (
-          <span className="absolute bottom-2 right-3 text-[10px] text-ink/70">Photo: {item.image_credit}</span>
+      )}
+
+      <h2 className="font-display text-sm leading-6 sm:text-base sm:leading-7">
+        {item.title}
+        {!compact && (
+          <>
+            <br />
+            <span className="text-sun">What's it worth?</span>
+          </>
         )}
-      </div>
-      <div className="space-y-1 p-5">
-        <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{item.title}</h2>
-        {item.description && <p className="text-ink-soft">{item.description}</p>}
-      </div>
-    </motion.article>
+      </h2>
+      {!compact && item.description && <p className="max-w-[30ch] text-xl leading-6 text-cream/75">{item.description}</p>}
+      {item.image_credit && <p className="font-pixel text-xs text-cream/50">Photo: {item.image_credit}</p>}
+    </motion.div>
   );
 }

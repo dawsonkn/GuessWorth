@@ -43,6 +43,14 @@ Tests: `cd backend && pytest -q` · Type-check and build: `cd frontend && npm ru
 
 Admin review page: http://localhost:5173/admin (paste your `ADMIN_API_KEY`).
 
+### Testing tools (local only)
+When running `npm run dev` on localhost, a red **Test** button sits in the bottom-left corner:
+**Replay today** (erase your guesses), **New items today** (reroll today's 7 items), **Unlimited on/off**
+(skip payment), **New player** (fresh stats and streak).
+
+It can't run in production. The panel's code is left out of `npm run build`, and the `/api/dev/*`
+routes return 404 unless `ENVIRONMENT=development` **and** the request comes from 127.0.0.1 or ::1.
+
 > The sample items in `backend/app/jobs/data/sample_items.json` have **approximate, unverified prices**. They're for development only. Replace them with sourced prices before launch.
 
 ---

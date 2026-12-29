@@ -2,7 +2,7 @@ import type { AdminItem, Game, GameSummary, GuessResult, Me, Stats } from "../ty
 
 // Empty = same origin (/api). Never put secrets in VITE_* variables: they ship to every browser.
 const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
-const TOKEN_KEY = "gw_player_token";
+export const TOKEN_KEY = "gw_player_token";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -28,7 +28,7 @@ function getToken(): Promise<string> {
   return tokenPromise;
 }
 
-async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const token = await getToken();
   const res = await fetch(`${BASE}/api${path}`, {
     ...init,

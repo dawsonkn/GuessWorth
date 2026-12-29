@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import admin, daily, guesses, payments, unlimited, users
+from app.api import admin, daily, dev, guesses, payments, unlimited, users
 from app.core.config import get_settings
 
 logger = logging.getLogger("guessworth")
@@ -47,7 +47,7 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-for r in (daily.router, guesses.router, unlimited.router, users.router, payments.router, admin.router):
+for r in (daily.router, guesses.router, unlimited.router, users.router, payments.router, admin.router, dev.router):
     app.include_router(r, prefix="/api")
 
 

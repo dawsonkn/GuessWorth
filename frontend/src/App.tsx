@@ -9,6 +9,10 @@ import Unlimited from "./pages/Unlimited";
 // Admin is split into its own chunk so regular players never download it.
 const Admin = lazy(() => import("./pages/Admin"));
 
+// Testing panel: only exists in `npm run dev` builds, and only when opened on localhost.
+const isLocalhost = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+const DevTools = import.meta.env.DEV && isLocalhost ? lazy(() => import("./components/DevTools")) : null;
+
 export default function App() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1600px] flex-col gap-4 p-3 sm:p-5 lg:gap-5 lg:px-8 lg:py-5">
@@ -25,6 +29,11 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
+      {DevTools && (
+        <Suspense fallback={null}>
+          <DevTools />
+        </Suspense>
+      )}
     </div>
   );
 }

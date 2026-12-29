@@ -52,20 +52,10 @@ Generate a secret with `python3 -c "import secrets; print(secrets.token_urlsafe(
 - the panel is not included in production builds
 - the `/api/dev/*` routes return 404 unless `ENVIRONMENT=development` and the request comes from your own machine (loopback)
 
-## What you need for production
 
-| Need | Where it goes |
-|---|---|
-| Managed Postgres (e.g. Neon, Supabase) | `DATABASE_URL` (`postgresql+psycopg://…?sslmode=require`) |
-| Backend host (Render, Railway, Fly.io) | All of `backend/.env.example`, with `ENVIRONMENT=production` and `CORS_ORIGINS`/`FRONTEND_URL` set to your domain |
-| Frontend host (Cloudflare Pages, Netlify, Vercel) | Build to `dist`. Add an SPA fallback and rewrite `/api/*` to the backend |
-| Domain and DNS (Cloudflare recommended for CDN and WAF rate limits) | n/a |
-| Stripe: $4.99 one-time price, secret key, webhook on `checkout.session.completed` | `STRIPE_PRICE_ID`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| AI provider key (content copy only) | `AI_API_KEY`, `AI_MODEL` |
-| GitHub Actions `production` environment | `DATABASE_URL`, `SECRET_KEY`, `ADMIN_API_KEY`, `AI_API_KEY` |
-| Ad network (AdSense) and a cookie consent tool | Publisher ID (public), `ads.txt`, CSP entries |
-| Legal pages: Terms, Privacy, Refunds | Required by Stripe and ad networks |
 
-Use different secrets in production than in local development. Never commit `.env`; only the `.env.example` files are tracked.
+**Future Enhancements / Ideas that I had for this but ultimately did not decide to pursure**
 
-**Content runway.** The game uses 7 items a day and won't reuse an item for 180 days, so you need about 1,260 approved items for steady state. About 650 gives roughly 3 months to launch with.
+- Changing Hard-Coded Prices to use real-live APIs for prices
+- Changing generated images to use Real-Images from source using APIs
+- Nightly Job that searches random products, use AI to write copy

@@ -1,7 +1,9 @@
 import os
+import tempfile
 
-# Configure BEFORE the app is imported: isolated in-memory DB and test secrets.
-os.environ["DATABASE_URL"] = "sqlite+pysqlite:///file:gwtest?mode=memory&cache=shared&uri=true"
+# Configure BEFORE the app is imported: throwaway SQLite file and test secrets.
+_db_dir = tempfile.mkdtemp(prefix="guessworth-test-")
+os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{_db_dir}/test.db"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-1234567890"
 os.environ["ADMIN_API_KEY"] = "test-admin-key-that-is-long-enough-1234567890"

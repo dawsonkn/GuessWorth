@@ -1,7 +1,9 @@
-import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import ConsoleLayout from "../components/ConsoleLayout";
 import GameBoard from "../components/GameBoard";
+import PiggyBank from "../components/PiggyBank";
+import ScreenMessage from "../components/ScreenMessage";
 import { useGame } from "../hooks/useGame";
 import { ApiError, api } from "../services/api";
 
@@ -54,31 +56,44 @@ export default function Unlimited() {
     }
   }
 
-  if (premium === null) return <p className="py-20 text-center font-semibold">Loading…</p>;
+  if (premium === null) return <ScreenMessage title="Loading…" />;
 
   if (!premium)
     return (
-      <section className="mx-auto max-w-md space-y-5 py-8 text-center">
-        <h1 className="font-display text-4xl font-extrabold">GuessWorth Unlimited</h1>
-        <p className="text-lg text-ink-soft">Can't wait until tomorrow? Play as many rounds as you like.</p>
-        <ul className="space-y-2 rounded-3xl border-2 border-ink bg-paper p-5 text-left font-semibold tag-shadow">
-          <li>♾️ Unlimited random rounds</li>
-          <li>🚫 No ads, ever</li>
-          <li>💳 One-time payment, yours for life</li>
-        </ul>
-        <motion.button
-          whileTap={{ y: 3 }}
-          onClick={buy}
-          disabled={!paymentsOn || buying}
-          className="w-full rounded-2xl border-2 border-ink bg-tag py-4 font-display text-xl font-extrabold text-cream tag-shadow-sm disabled:opacity-50"
-        >
-          {paymentsOn ? "Unlock for $4.99" : "Coming soon"}
-        </motion.button>
-        {message && <p className="font-semibold">{message}</p>}
-      </section>
+      <ConsoleLayout
+        hud={{ total: "$4.99", caption: "One-time unlock" }}
+        playfield={
+          <>
+            <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center text-cream">
+              <h1 className="font-display text-lg leading-9 lg:text-3xl lg:leading-[3rem]">
+                Can't wait
+                <br />
+                <span className="text-sun">for tomorrow?</span>
+              </h1>
+              <ul className="flex flex-col gap-2 text-left font-pixel text-base lg:text-lg">
+                {["Unlimited random rounds", "No ads, ever", "Pay once, keep it forever"].map((s) => (
+                  <li key={s} className="flex items-center gap-3">
+                    <span aria-hidden className="size-2.5 bg-sun" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              <button onClick={buy} disabled={!paymentsOn || buying} className="btn-sun h-16 w-full max-w-[380px] font-display text-sm sm:text-base">
+                {paymentsOn ? "Unlock $4.99" : "Coming soon"}
+              </button>
+              {message && <p className="font-pixel text-base">{message}</p>}
+            </div>
+          </>
+        }
+        aside={<PiggyBank label="Unlimited" total="$4.99" caption="One-time unlock" />}
+        stats={[
+          { label: "Rounds", value: "∞" },
+          { label: "Ads", value: "0" },
+        ]}
+      />
     );
 
-  if (state.loading && !state.game) return <p className="py-20 text-center font-semibold">Shuffling items…</p>;
-  if (!state.game) return <p className="py-20 text-center">{state.error}</p>;
+  if (state.loading && !state.game) return <ScreenMessage title="Shuffling…" />;
+  if (!state.game) return <ScreenMessage title="Out of items">{state.error}</ScreenMessage>;
   return <GameBoard state={state} onPlayAgain={() => void state.reload()} />;
 }

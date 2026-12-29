@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { formatTyping, parseDollarsToCents } from "../utils/money";
 
@@ -8,39 +7,36 @@ export default function PriceInput({ onSubmit, disabled }: { onSubmit: (cents: n
   const cents = parseDollarsToCents(value);
 
   useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
+    // Don't pop the keyboard on phones; focus only where there's a real keyboard.
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (
     <form
-      className="flex gap-2"
+      className="flex w-full max-w-[380px] flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (cents && !disabled) onSubmit(cents);
       }}
     >
-      <label className="flex flex-1 items-center gap-1 rounded-2xl border-2 border-ink bg-paper px-4 tag-shadow-sm focus-within:ring-4 focus-within:ring-tag/30">
-        <span className="font-display text-2xl font-bold text-ink-soft">$</span>
+      <label className="flex h-16 items-center justify-center gap-1 bg-cream px-3 focus-within:outline-4 focus-within:outline-sun lg:h-20">
+        <span className="font-display text-xl text-ink/50 sm:text-2xl">$</span>
         <input
           ref={inputRef}
           inputMode="decimal"
           autoComplete="off"
+          enterKeyHint="go"
           aria-label="Your price guess in dollars"
-          placeholder="0"
-          maxLength={18}
+          placeholder="0.00"
+          maxLength={16}
           value={value}
           onChange={(e) => setValue(formatTyping(e.target.value))}
-          className="w-full bg-transparent py-3 font-display text-2xl font-bold tabular-nums outline-none placeholder:text-ink/25"
+          className="w-full min-w-0 bg-transparent text-center font-display text-xl tabular-nums text-ink outline-none focus-visible:outline-none placeholder:text-ink/25 lg:text-[28px]"
         />
       </label>
-      <motion.button
-        whileTap={{ y: 3, boxShadow: "0 0 0 0 #1d1b2f" }}
-        type="submit"
-        disabled={!cents || disabled}
-        className="rounded-2xl border-2 border-ink bg-tag px-6 font-display text-lg font-extrabold text-cream tag-shadow-sm transition enabled:hover:bg-tag-dark disabled:opacity-40"
-      >
-        Guess
-      </motion.button>
+      <button type="submit" disabled={!cents || disabled} className="btn-sun h-14 font-display text-sm lg:h-16 lg:text-base">
+        {disabled ? "Dropping…" : "Drop guess"}
+      </button>
     </form>
   );
 }
